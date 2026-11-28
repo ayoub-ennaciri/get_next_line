@@ -4,17 +4,18 @@
 # include <stdlib.h>
 # include <unistd.h>
 
-//#define BUFFER_SIZE 1024
+#define BUFFER_SIZE 1024
 
 typedef struct t_list
 {
-	char		*buff;
-	char		*cursor;
-	char		*pos;
-	int			nl_index;
-	int			read_bytes;
+	char			buff[BUFFER_SIZE];
+	char			*cursor;
+	char			*pos;
+	int				nl_index;
+	int				read_bytes;
 	struct t_list	*next;
-}				t_list;
+	struct t_list	*tail;
+}t_list;
 
 char			*get_next_line(int fd);
 t_list			*ls_new(int fd);

@@ -21,5 +21,6 @@ t_list			*ls_new(int fd);
 t_list			*get_last(t_list *head);
 t_list			*add_back(t_list *head, int fd);
 int				find_nl(t_list *node);
+void	clean(t_list **head);
 
 #endif

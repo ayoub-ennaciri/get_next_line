@@ -6,33 +6,32 @@
 /*   By: ayennaci <ayennaci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 11:15:23 by ayennaci          #+#    #+#             */
-/*   Updated: 2026/11/26 11:23:09 by ayennaci         ###   ########.fr       */
+/*   Updated: 2026/11/28 19:58:38 by ayennaci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-t_list	*ls_new(int fd)
+t_list	*ls_new(t_list *head, int fd)
 {
 	t_list	*node;
-	char	*str;
 	int		read_bytes;
 
-	str = malloc(BUFFER_SIZE);
-	if (!str)
-		return (NULL);
-	read_bytes = read(fd, str, BUFFER_SIZE);
-	if (read_bytes <= 0)
-		return (free(str), NULL);
 	node = malloc(sizeof(t_list));
 	if (!node)
-		return (free(str), NULL);
+		return (NULL);
+	read_bytes = read(fd, node->buff, BUFFER_SIZE);
+	if (read_bytes <= 0)
+		return (free(node), NULL);
 	node->read_bytes = read_bytes;
-	node->buff = str;
 	node->cursor = node->buff;
 	node->pos = node->buff;
 	node->nl_index = -1;
 	node->next = NULL;
+	if (!head)
+		node->tail = node;
+	else
+		node->tail = head;
 	return (node);
 }
 
@@ -51,8 +50,8 @@ t_list	*add_back(t_list *head, int fd)
 {
 	t_list	*last;
 
-	last = get_last(head);
-	last->next = ls_new(fd);
+	last = head->tail;
+	last->next = ls_new(head, fd);
 	if (!last->next)
 		return (NULL);
 	return (last->next);
