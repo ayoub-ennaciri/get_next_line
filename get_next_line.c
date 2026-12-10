@@ -6,7 +6,7 @@
 /*   By: ayennaci <ayennaci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 11:27:11 by ayennaci          #+#    #+#             */
-/*   Updated: 2026/11/28 20:42:55 by ayennaci         ###   ########.fr       */
+/*   Updated: 2026/12/10 21:18:16 by ayennaci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,45 +14,32 @@
 #include <fcntl.h>
 #include <stdio.h>
 
-//void	clean(t_list *head)
-//{
-//	t_list	*tmp;
-
-//	while (head)
-//	{
-//		tmp = head->next;
-//		free(head->buff);
-//		free(head->buff);
-//		head = tmp;
-//	}
-//}
-
-void	clean_until(t_list **head)
+void	help(t_list *tmp, char *str, t_list **head)
 {
-	t_list	*tmp;
-
-	tmp = NULL;
-	while (*head && (*head)->cursor == (*head)->buff + (*head)->read_bytes)
+	while (tmp)
 	{
-		tmp = (*head)->next;
-		free(*head);
-		*head = tmp;
-		if (*head)
-			(*head)->tail = tmp;
+		while (tmp->pos < tmp->cur)
+			*str++ = *tmp->pos++;
+		if (!tmp->next)
+			break ;
+		tmp = tmp->next;
 	}
+	*str = '\0';
+	if (tmp)
+		clean(head);
 }
 
 char	*give_me_line(t_list *start, t_list **head)
 {
 	t_list	*tmp;
 	int		len;
-	char	(*str), (*copy);
+	char	(*str);
 
 	len = 0;
 	tmp = start;
-	while (tmp && tmp->pos < tmp->cursor)
+	while (tmp && tmp->pos < tmp->cur)
 	{
-		len += tmp->cursor - tmp->pos;
+		len += tmp->cur - tmp->pos;
 		tmp = tmp->next;
 	}
 	if (!len)
@@ -60,59 +47,50 @@ char	*give_me_line(t_list *start, t_list **head)
 	str = malloc(len + 1);
 	if (!str)
 		return (NULL);
-	tmp = start;
-	copy = str;
-	while (tmp)
-	{
-		while (tmp->pos < tmp->cursor)
-			*copy++ = *tmp->pos++;
-		if (!tmp->next)
-			break;
-		tmp = tmp->next;
-	}
-	*copy = '\0';
-	//tmp = start;
-	//while (tmp && tmp->pos == tmp->cursor)
-	//	tmp = tmp->next;
-	if (tmp)
-		clean_until(head);
+	help(start, str, head);
 	return (str);
 }
 
-//static char *save (t_list *head, int fd)
-//{
+t_list	*init_head(t_list **head, int fd)
+{
+	*head = ls_new(*head, fd);
+	if (!(*head))
+		return (NULL);
+	return (*head);
+}
 
-//}
-
-char	*get_next_line(int fd)
+char	*get_next_line1(int fd)
 {
 	static t_list	*head;
 	t_list			*start;
 	char			*result;
 
-	if (!head)
-	{
-		head = ls_new(head, fd);
-		if (!(head))
-			return (NULL);
-	}
+	if (!head && !init_head(&head, fd))
+		return (NULL);
 	start = NULL;
 	while (1)
 	{
-		if (!start && head->tail &&head->tail->cursor < head->tail->buff + head->tail->read_bytes)
+		if (!start && head->tail->cur < head->tail->buff + head->tail->r_byts)
 			start = head->tail;
 		if (find_nl(head->tail) >= 0)
 		{
 			result = give_me_line(start, &head);
 			if (!(result))
-				return (clean_until(&head), NULL);
+				return (clean(&head), NULL);
 			return (result);
 		}
 		else if (!add_back(head, fd))
 		{
 			if (start)
 				return (give_me_line(start, &head));
-			return (clean_until(&head), NULL);
+			return (clean(&head), NULL);
 		}
 	}
+}
+
+char	*get_next_line(int fd)
+{
+	if (fd < 0 || fd >= 1024 || BUFFER_SIZE <= 0)
+		return (NULL);
+	return (get_next_line1(fd));
 }

@@ -6,80 +6,71 @@
 /*   By: ayennaci <ayennaci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 11:19:35 by ayennaci          #+#    #+#             */
-/*   Updated: 2026/11/26 12:35:52 by ayennaci         ###   ########.fr       */
+/*   Updated: 2026/12/10 20:54:49 by ayennaci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line_bonus.h"
 
-t_list	*ls_new(int fd)
+void	clean(t_list **head)
+{
+	t_list	*tmp;
+
+	tmp = NULL;
+	while (*head && (*head)->cur == (*head)->buff + (*head)->r_byts)
+	{
+		tmp = (*head)->next;
+		free(*head);
+		*head = tmp;
+		if (*head)
+			(*head)->tl = tmp;
+	}
+}
+
+t_list	*ls_new(t_list *head, int fd)
 {
 	t_list	*node;
-	char	*str;
-	int		read_bytes;
+	int		r_byts;
 
-	str = malloc(BUFFER_SIZE);
-	if (!str)
-		return (NULL);
-	read_bytes = read(fd, str, BUFFER_SIZE);
-	if (read_bytes <= 0)
-		return (free(str), NULL);
 	node = malloc(sizeof(t_list));
 	if (!node)
-		return (free(str), NULL);
-	node->read_bytes = read_bytes;
-	node->buff = str;
-	node->cursor = node->buff;
+		return (NULL);
+	r_byts = read(fd, node->buff, BUFFER_SIZE);
+	if (r_byts <= 0)
+		return (free(node), NULL);
+	node->r_byts = r_byts;
+	node->cur = node->buff;
 	node->pos = node->buff;
 	node->nl_index = -1;
 	node->next = NULL;
+	if (!head)
+		node->tl = node;
+	else
+		node->tl = head;
 	return (node);
-}
-
-t_list	*get_last(t_list *head)
-{
-	while (head)
-	{
-		if (!head->next)
-			return (head);
-		head = head->next;
-	}
-	return (NULL);
 }
 
 t_list	*add_back(t_list *head, int fd)
 {
-	t_list	*last;
+	t_list	*node;
 
-	last = get_last(head);
-	last->next = ls_new(fd);
-	if (!last->next)
+	node = ls_new(head, fd);
+	head->tl->next = node;
+	head->tl = node;
+	if (!head->next)
 		return (NULL);
-	return (last->next);
+	return (head->next);
 }
 
 int	find_nl(t_list *node)
 {
 	if (!node)
 		return (1);
-	while (node->cursor < node->buff + node->read_bytes)
+	while (node->cur < node->buff + node->r_byts)
 	{
-		if (*node->cursor == '\n')
-			return (node->nl_index = node->cursor++ - node->buff);
-		node->cursor++;
+		if (*node->cur == '\n')
+			return (node->nl_index = node->cur++ - node->buff);
+		node->cur++;
 	}
 	return (node->nl_index = -1);
-}
-
-void	clean(t_list **head)
-{
-	t_list	*tmp;
-
-	while (*head)
-	{
-		tmp = (*head)->next;
-		free((*head)->buff);
-		free(*head);
-		*head = tmp;
-	}
 }
