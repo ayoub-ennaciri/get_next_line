@@ -14,30 +14,31 @@
 #include <fcntl.h>
 #include <stdio.h>
 
-void	clean(t_list *head)
-{
-	t_list	*tmp;
+//void	clean(t_list *head)
+//{
+//	t_list	*tmp;
 
-	while (head)
-	{
-		tmp = head->next;
-		free(head->buff);
-		free(head->buff);
-		head = tmp;
-	}
-}
+//	while (head)
+//	{
+//		tmp = head->next;
+//		free(head->buff);
+//		free(head->buff);
+//		head = tmp;
+//	}
+//}
 
-void	clean_until(t_list **head, t_list *until)
+void	clean_until(t_list **head)
 {
 	t_list	*tmp;
 
 	tmp = NULL;
-	while (*head && *head != until)
+	while (*head && (*head)->cursor == (*head)->buff + (*head)->read_bytes)
 	{
-		free((*head)->buff);
 		tmp = (*head)->next;
 		free(*head);
 		*head = tmp;
+		if (*head)
+			(*head)->tail = tmp;
 	}
 }
 
@@ -45,8 +46,7 @@ char	*give_me_line(t_list *start, t_list **head)
 {
 	t_list	*tmp;
 	int		len;
-	char	*str;
-	char	*copy;
+	char	(*str), (*copy);
 
 	len = 0;
 	tmp = start;
@@ -66,14 +66,16 @@ char	*give_me_line(t_list *start, t_list **head)
 	{
 		while (tmp->pos < tmp->cursor)
 			*copy++ = *tmp->pos++;
+		if (!tmp->next)
+			break;
 		tmp = tmp->next;
 	}
 	*copy = '\0';
-	tmp = start;
+	//tmp = start;
 	//while (tmp && tmp->pos == tmp->cursor)
 	//	tmp = tmp->next;
 	if (tmp)
-		clean_until(head, tmp);
+		clean_until(head);
 	return (str);
 }
 
@@ -90,27 +92,27 @@ char	*get_next_line(int fd)
 
 	if (!head)
 	{
-		head = ls_new(fd);
+		head = ls_new(head, fd);
 		if (!(head))
 			return (NULL);
 	}
 	start = NULL;
 	while (1)
 	{
-		if (!start && head->tail->cursor < head->tail->buff + head->tail->read_bytes)
+		if (!start && head->tail &&head->tail->cursor < head->tail->buff + head->tail->read_bytes)
 			start = head->tail;
 		if (find_nl(head->tail) >= 0)
 		{
 			result = give_me_line(start, &head);
 			if (!(result))
-				return (clean(&head), NULL);
+				return (clean_until(&head), NULL);
 			return (result);
 		}
-		else if (!add_back(head->tail, fd))
+		else if (!add_back(head, fd))
 		{
 			if (start)
 				return (give_me_line(start, &head));
-			return (clean(head), NULL);
+			return (clean_until(&head), NULL);
 		}
 	}
 }

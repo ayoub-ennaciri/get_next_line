@@ -73,7 +73,7 @@ char	*function(int fd, t_list **head)
 			if (!(result = give_me_line(start, &(*head))))
 			{
 				clean(&(*head));
-				return (NULL);
+				return (NULL);	
 			}
 			return (result);
 		}

@@ -4,7 +4,7 @@
 # include <stdlib.h>
 # include <unistd.h>
 
-#define BUFFER_SIZE 1024
+//#define BUFFER_SIZE 20
 
 typedef struct t_list
 {
@@ -18,7 +18,7 @@ typedef struct t_list
 }t_list;
 
 char			*get_next_line(int fd);
-t_list			*ls_new(int fd);
+t_list			*ls_new(t_list *head, int fd);
 t_list			*get_last(t_list *head);
 t_list			*add_back(t_list *head, int fd);
 int				find_nl(t_list *node);

@@ -48,13 +48,15 @@ t_list	*get_last(t_list *head)
 
 t_list	*add_back(t_list *head, int fd)
 {
-	t_list	*last;
+	t_list *node;
 
-	last = head->tail;
-	last->next = ls_new(head, fd);
-	if (!last->next)
+	node = ls_new(head, fd);
+	head->tail->next = node;
+	head->tail = node;
+	
+	if (!head->next)
 		return (NULL);
-	return (last->next);
+	return (head->next);
 }
 
 int	find_nl(t_list *node)
