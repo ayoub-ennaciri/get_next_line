@@ -6,13 +6,16 @@
 /*   By: ayennaci <ayennaci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 14:53:12 by ayennaci          #+#    #+#             */
-/*   Updated: 2026/12/10 21:26:38 by ayennaci         ###   ########.fr       */
+/*   Updated: 2026/12/11 15:54:02 by ayennaci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
-# define BUFFER_SIZE 1024
+
+# ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 1024
+# endif
 
 # include <stdlib.h>
 # include <unistd.h>
@@ -23,7 +26,7 @@ typedef struct t_list
 	char			*cur;
 	char			*pos;
 	int				nl_index;
-	int				r_byts;
+	ssize_t			r_byts;
 	struct t_list	*next;
 	struct t_list	*tail;
 }	t_list;
