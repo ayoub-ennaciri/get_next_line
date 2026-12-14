@@ -6,7 +6,7 @@
 /*   By: ayennaci <ayennaci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 20:52:13 by ayennaci          #+#    #+#             */
-/*   Updated: 2026/12/12 09:36:53 by ayennaci         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:54:50 by ayennaci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,6 @@ typedef struct t_list
 	char			buff[BUFFER_SIZE];
 	char			*cur;
 	char			*pos;
-	int				nl_index;
 	ssize_t			r_byts;
 	struct t_list	*next;
 	struct t_list	*tl;

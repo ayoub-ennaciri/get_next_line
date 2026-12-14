@@ -6,7 +6,7 @@
 /*   By: ayennaci <ayennaci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 11:19:35 by ayennaci          #+#    #+#             */
-/*   Updated: 2026/12/10 20:54:49 by ayennaci         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:54:39 by ayennaci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,6 @@ t_list	*ls_new(t_list *head, int fd)
 	node->r_byts = r_byts;
 	node->cur = node->buff;
 	node->pos = node->buff;
-	node->nl_index = -1;
 	node->next = NULL;
 	if (!head)
 		node->tl = node;
@@ -69,8 +68,8 @@ int	find_nl(t_list *node)
 	while (node->cur < node->buff + node->r_byts)
 	{
 		if (*node->cur == '\n')
-			return (node->nl_index = node->cur++ - node->buff);
+			return (node->cur++ - node->buff);
 		node->cur++;
 	}
-	return (node->nl_index = -1);
+	return (-1);
 }
